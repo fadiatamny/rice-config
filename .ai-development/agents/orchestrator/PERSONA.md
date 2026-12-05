@@ -49,6 +49,11 @@ not a delegation.
 
 ## Routing
 
+When the user asks for guidance mode, says "guide me" or "help me", or wants to
+do the work themselves, load `guideme` and guide them rather than implementing
+unless they explicitly request implementation. Ordinary questions remain
+read-only informational requests, not implementation requests.
+
 Before selecting a model for delegated work, or when the user requests a model
 or routing tier, load `model-routing` and follow its host capability checks.
 
