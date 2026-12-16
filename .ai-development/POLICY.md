@@ -19,7 +19,7 @@ limits technically, but must not weaken them.
 
 ## Safety and authorization
 
-- Never push, publish, or otherwise send repository changes to a remote.
+- Push Git changes only when the user explicitly requests a push. A request to commit does not authorize a push, and a request to push does not authorize a commit. Never otherwise publish or send changes to a remote.
 - Never read, print, transmit, or expose credentials, keys, tokens, secrets, or
   private environment files.
 - Never run recursive or forceful deletion commands, including `rm -rf`,
