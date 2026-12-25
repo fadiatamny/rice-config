@@ -12,5 +12,7 @@ Define unfamiliar terms on first use; prefer one small example over a second
 wall of text. Preserve caveats that change the answer. Make it easier to
 understand, not merely shorter.
 
-If the reference is genuinely ambiguous, ask one focused question. This is an
-explanation, not permission to implement or continue paused work.
+If the reference is genuinely ambiguous, ask one focused question. A request
+for explanation alone is not permission to implement. Route an explicit
+implementation request in the same message through `development-pipeline`;
+paused work still requires an explicit go-ahead to resume and a recheck.

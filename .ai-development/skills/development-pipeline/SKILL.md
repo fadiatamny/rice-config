@@ -9,7 +9,7 @@ description: The development pipeline for any implementation request. Load befor
    the primary agent uses `storage` and owns the task record. On resume, check
    status and authorization before acting. A user-requested pause requires
    explicit user go-ahead even after handoff or resume; a recorded next action
-   is not permission to proceed.
+   is not permission to proceed. Apply the pause procedure below at any step.
 2. Resolve straightforward facts directly with local and web tools. Dispatch
    `explorer` only when focused independent research or fresh context will
    materially improve the decision; use its compact findings in the spec.
@@ -64,6 +64,36 @@ description: The development pipeline for any implementation request. Load befor
 
 If parallel work collides, stop the merge, refresh state, redefine ownership, and
 dispatch only the reconciliation work.
+
+## Pausing in-flight work
+
+On a user-requested pause, stop your own work and all new dispatch, including
+review and repair. Use the host's native stop capability for known, owned
+in-flight workers (for example, OpenCode session interrupt with the worker's
+session ID, never the primary session). Account for owned descendants too:
+if a stop is not confirmed to cover them, identify and stop known descendants
+individually where the host allows. If native stopping is unavailable or
+fails, send a stop message where possible: stop work and any owned workers,
+preserve changes, and report locations and stop status. Report any unconfirmed
+worker or nested state, including descendants the host cannot enumerate or
+reach; do not infer they stopped from a parent's status alone.
+
+Keep partial changes and late results quarantined in place, whether in an
+isolated worktree or the shared checkout. Identify their scope and locations
+without overwriting, discarding, or cleaning them up. Do not use late results
+to advance the task, integrate changes, or start validation while paused.
+Record the pause and any uncertainty using `storage` when applicable; for
+tiny work, keep it in the current context and any handoff.
+
+After an explicit user go-ahead to resume, recheck authorization, blockers,
+worker and descendant status, and current files, including quarantined
+changes and whether prior evidence still applies. If worker state or a change
+conflict is still unresolved, stop and report it. Do not re-dispatch affected
+work or assign overlapping scope while a worker or descendant may still act
+on it. Resume only the authorized step once unblocked; a worker response does
+not lift the pause.
+
+## Prototypes
 
 If a design decision depends on one concrete unknown, consider a prototype
 only with the user's explicit authorization. Define the question, use an

@@ -12,6 +12,16 @@ a unique suffix. Name one primary owner in `TASK.md`; that agent maintains the
 record. Subagents return findings through `handover` unless explicitly assigned
 a separate notes file.
 
+Before creating a directory or writing any record, including on resume,
+resolve the task directory and each intended write path with symlinks
+followed. Check existing ancestors, including `~/.ai-development` and `tasks`,
+and existing record-file links; for a new path, resolve its nearest existing
+ancestor and check where the remaining components would land. Check whether
+the resolved destinations are inside a Git checkout (including linked
+worktrees), even if Git would ignore the notes. If they are, or if safe
+resolution cannot be confirmed, stop and report the path and blocker before
+writing anything. Do not auto-migrate records or choose another task store.
+
 - `TASK.md`: primary owner, current task status, blockers affecting the task,
   and next action. Before nontrivial coding, add a concise spec: problem,
   intended outcome, scope and non-goals, and key decisions with rationale.
@@ -46,10 +56,13 @@ Use exactly one current task status in `TASK.md`:
   record what would unblock it.
 - **done** — the agreed scope is complete; record any validation limits.
 
-Set **waiting for approval** at a user-requested pause. Preserve the pause
-through handoff, compaction, and resume. Do not start, delegate, or continue
-the paused work until the user explicitly gives the go-ahead. A handoff,
-reopening the task, or a recorded next action is not authorization.
+Set **waiting for approval** at a user-requested pause. For in-flight work,
+follow the pause procedure in `development-pipeline` immediately; do not
+wait for the record write. Record affected workers and slices, stop attempts
+and known status, and where any quarantined changes or results remain. If
+the record cannot be written safely, report the pause and blocker without
+writing. Preserve the pause through handoff, compaction, and resume. A
+handoff, reopening the task, or a recorded next action is not authorization.
 
 Create `TASK.md` before multi-step work begins and `TODO.md` before starting
 substantial implementation. Tiny, unambiguous changes do not need a separate

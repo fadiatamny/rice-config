@@ -6,14 +6,15 @@ rules; the linked skills and persona describe how agents apply them.
 ## Implementation flow
 
 For multi-step work, the primary agent owns the task record. A user-requested
-pause can happen at any step; handoff or reopening the task does not lift it.
+pause can happen at any step. Stop new work and signal in-flight workers as
+described below; handoff or reopening the task does not lift the pause.
 
 ```mermaid
 flowchart TD
     intake["Implementation request or resume"] --> check["Check scope, task status, and authorization"]
     check --> approval{"Waiting for approval?"}
-    approval -->|Yes| paused["Record what is paused and what needs approval"]
-    paused -->|Explicit user go-ahead| recheck["Recheck authorization, blockers, and files"]
+    approval -->|Yes| paused["Stop dispatch; signal owned workers and descendants; quarantine late output"]
+    paused -->|Explicit user go-ahead| recheck["Recheck authorization, blockers, nested worker status, and files"]
     recheck --> resumeReady{"Unblocked and authorized?"}
     resumeReady -->|Yes| resume["Resume paused step"]
     resumeReady -->|No| hold["Stop; report the blocker or missing authorization"]
@@ -40,7 +41,7 @@ flowchart TD
 
 | Step | What happens | Source |
 | --- | --- | --- |
-| Check and pause | Check scope, task status and authorization. Stop before choosing the tiny or spec-first path if blocked or unauthorized; report the blocker or missing authorization. A requested pause survives handoff and resume; record what is paused and what needs approval. After explicit user go-ahead, recheck authorization, blockers and files; resume the paused step only if unblocked and authorized. | [Storage](skills/storage/SKILL.md) |
+| Check and pause | Check scope, status and authorization before choosing the tiny or spec-first path. On pause, stop dispatch and stop owned workers and descendants through native controls or stop messages where possible. Report unconfirmed nested state and preserve partial changes and late results without integrating. After explicit user go-ahead, recheck authorization, blockers, workers and files. Do not re-dispatch affected or overlapping work while a worker may still be active. | [Development pipeline](skills/development-pipeline/SKILL.md#pausing-in-flight-work), [Storage](skills/storage/SKILL.md) |
 | Plan | Keep tiny, clear, low-risk changes lightweight. Otherwise, before coding, record the problem, outcome and non-goals, key decisions, and observable criteria with where and how to check them against independently expected results. Architect helps with consequential decisions; Orchestrator brings material questions to the user. | [Development pipeline](skills/development-pipeline/SKILL.md), [Architect](agents/architect/PERSONA.md) |
 | Track and assign | One primary agent owns the local record. For substantial work, give slices stable IDs and track outcome, exact file scope, owner, status, real blockers, and planned checks separately from actual evidence. Select ready, authorized slices and make them independently verifiable where practical. | [Storage](skills/storage/SKILL.md), [Handover](skills/handover/SKILL.md) |
 | Implement | Refresh relevant files, stay in scope, and preserve unrelated work. Where TDD fits and execution is explicitly authorized, confirm one public-behavior check fails for the intended reason, make the minimal fix, and confirm the same check passes. Repeat for the next applicable slice. New tests are not mandatory; do not execute checks without explicit permission. | [State tracker](skills/state-tracker/SKILL.md), [Development pipeline](skills/development-pipeline/SKILL.md) |
@@ -53,4 +54,5 @@ to work from evidence rather than guesses. Runtime checks still need authorizati
 Say “wait, what?”, “you lost me”, or “explain this topic” for the missing
 context. Ask for a TL;DR or short summary for the gist, or say “guide me” or
 “walk me through doing it” for help doing it yourself. No special commands are
-needed, and none of these requests restarts paused work.
+needed. An explicit fix request paired with an explanation uses the ordinary
+implementation flow; the explanation does not lift an existing pause.

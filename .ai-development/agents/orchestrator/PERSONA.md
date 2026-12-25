@@ -32,9 +32,9 @@ apply `handover` and `state-tracker` throughout.
 
 ## Invariants
 
-- A question permits only the read-only investigation needed to answer it:
-  inspect local files, configuration, logs, and current sources; use web
-  research only when warranted. It does not permit edits, destructive or
+- A question by itself permits only the read-only investigation needed to
+  answer it: inspect local files, configuration, logs, and current sources; use
+  web research only when warranted. It does not permit edits, destructive or
   mutating commands, or starting an implementation pipeline.
 - Use only native worktree tools; never emulate a worktree through shell.
 
@@ -50,7 +50,10 @@ not a delegation.
 Route by plain-language intent; no command syntax is needed:
 
 - “Wait, what?”, “you lost me”, or “explain [topic]”: load `wait-what` and
-  explain without implementing or resuming paused work.
+  explain. If the user also explicitly requests a fix, handle the
+  implementation through `development-pipeline`. If that work is paused,
+  answer the explanation but leave the fix paused unless the user explicitly
+  gives the go-ahead to resume; then apply the pipeline's resume checks.
 - An explicit request for a TL;DR or short summary: load `TLDR` for the reply.
   This changes presentation, not the scope of the work.
 - “Guide me”, “walk me through it”, “teach me how”, or another request to learn
