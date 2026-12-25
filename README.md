@@ -34,14 +34,40 @@ Chosen Theme for IDE is [Tokyo Night](enkia.tokyo-night)
 - Go Version Manager gvm
 
 
-### Easy install
-Using symlink and the GNU stow
+### Install: copies or GNU Stow
+
+For a copy-based setup, use `./rice.sh` to deploy the rice configs and
+`./ai.sh` for the optional AI environment. For a Stow-based shell setup, leave
+both AI trees out of Stow and use `./ai.sh` separately. Ensure `~/.config` is a
+real directory, not a symlink, before Stowing (see migration below if linked).
 
 ```sh
 git clone https://github.com/fadiatamny/rice-config.git
 cd rice-config
-stow .
+mkdir -p "$HOME/.config"
+stow --target="$HOME" --no-folding \
+  --ignore='(^|/)\.ai-development($|/)' \
+  --ignore='(^|/)\.config/opencode($|/)' .
 ```
+
+Do not run `rice.sh --update` over Stow-managed rice configs. Update Stowed
+files through the checkout and use `ai.sh --update` only for the copied AI
+configs. The AI installer rejects linked roots or linked managed entries
+instead of copying through them.
+
+**Migrating an older Stow setup:** Before changing any links, locate the
+actual task records behind `~/.ai-development/tasks/` (they may be in the
+checkout). Back them up outside any checkout and verify the copy. Back up
+any local configuration you want to keep as well. Preview unstowing with
+`stow --simulate --delete` using the original package directory and target;
+review the affected links first. Undo only verified Stow links, leaving
+original checkout files and task records intact. If a folded `~/.config` was
+linked, preserve its other contents before replacing that link. Restore any
+needed local contents to real directories at `~/.config/opencode` and
+`~/.ai-development`, then restore the saved task records to a real
+`~/.ai-development/tasks/` outside any checkout. Do not overwrite existing
+records when restoring. Verify the resolved paths before running `ai.sh` or
+resuming work. To keep Stow for non-AI files, use the exclusions above.
 
 ### AI environment
 
@@ -61,10 +87,22 @@ untracked local source.
 
 On a first run, `ai.sh` adds only missing repository-managed OpenCode and
 AI-development entries, preserving files already present in their destination
-directories. `ai.sh --update` replaces the repository-managed
-`~/.ai-development` tree and updates repository-managed OpenCode files; invoke
-it only when that replacement is intended. Update requires interactive
-confirmation. Existing files in `~/.config/opencode/agents` are not deleted:
+directories. `ai.sh --update` overwrites matching managed files in
+`~/.ai-development` and updates repository-managed OpenCode files. Unmatched
+AI-development files are kept, and `~/.ai-development/tasks/` is left alone.
+
+`ai.sh --update` requires interactive confirmation. `rice.sh --update` asks
+first about replacing managed rice configs, then runs `ai.sh --update` for its
+own confirmation. Both approvals are required before any deployment. If the
+AI update does not succeed, rice configs are not deployed. Before writing,
+the AI update checks for readable, nonempty configuration and policy files,
+all configured personas, and every shipped skill's `SKILL.md`. It also checks
+copy paths and permissions in both trees and the
+legacy cleanup path. These checks catch predictable problems; the update is
+not atomic and may still stop partway if files or permissions change, the
+filesystem runs out of space, or an I/O error occurs.
+
+Existing files in `~/.config/opencode/agents` are not deleted:
 review them for conflicts with the configured agents and remove any unwanted
 files manually. File-based definitions can merge with direct configuration.
 
@@ -75,11 +113,13 @@ handovers for the next decision. Explorer can fan out only to focused Explorer
 subagents, does not own the implementation pipeline, and cannot be selected as
 a primary chat agent.
 
-`.ai-development/POLICY.md` is the portable, always-loaded baseline for every
-runner. Agent personas and skills are loaded only when that role or protocol is
-needed. OpenCode registers agents directly in `.config/opencode/opencode.jsonc`
-and loads each portable `.ai-development/agents/<name>/PERSONA.md` as its system
-prompt. The retained `AGENT.md` files also contain agent metadata and permissions;
+[Development Flow](.ai-development/FLOW.md) is a human-only workflow reference,
+not an agent instruction. `.ai-development/POLICY.md` is the portable,
+always-loaded baseline for every runner. Agent personas and skills are loaded
+only when that role or protocol is needed. OpenCode registers agents directly
+in `.config/opencode/opencode.jsonc` and loads each portable
+`.ai-development/agents/<name>/PERSONA.md` as its system prompt. The retained
+`AGENT.md` files also contain agent metadata and permissions;
 keep those definitions aligned with the configuration until their separate removal
 is authorized. The installer no longer generates combined agent files.
 
@@ -88,3 +128,6 @@ native worktree and session tools live there. Research, planning, review, and
 summarization agents deny it, which also keeps their tool catalogs small.
 Subagents other than `explorer` also deny `question`, so they report blockers
 through `handover` instead of prompting the user directly.
+
+See [browser-use guidance](.ai-development/skills/web-deep-search/SKILL.md#browser-use)
+for headless browsing and approval for visible Playwright.

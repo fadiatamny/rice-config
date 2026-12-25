@@ -9,6 +9,9 @@ permissions:
   - action: subagent
     resource: "explorer"
     effect: allow
+  - action: "playwright_*"
+    resource: "*"
+    effect: deny
   - action: "opencode_*"
     resource: "*"
     effect: deny

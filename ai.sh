@@ -30,7 +30,7 @@ UPDATE_MODE=false
 
 usage() {
     echo "Usage: $(basename "$0") [--update]"
-    echo "  --update  Replace managed OpenCode and AI-development configuration only."
+    echo "  --update  Refresh managed OpenCode and AI-development configuration only."
 }
 
 for arg in "$@"; do
@@ -194,6 +194,147 @@ install_opencode() {
     fi
 }
 
+# ─── Check AI copy sources and destinations before deployment ─────────────────
+check_copy_dir() {
+    local dest="$1"
+    if [[ -L "$dest" || ( -e "$dest" && ! -d "$dest" ) ]]; then
+        error "AI copy deployment requires a real directory at $dest. See README.md for Stow migration."
+        return 1
+    fi
+    if [[ -d "$dest" && ! -x "$dest" ]]; then
+        error "Cannot traverse AI copy destination directory: $dest"
+        return 1
+    fi
+}
+
+check_create_path() {
+    local dest="$1" parent="${1%/*}"
+    parent="${parent:-/}"
+    while [[ ! -e "$parent" && ! -L "$parent" ]]; do
+        [[ "$parent" != / ]] || break
+        parent="${parent%/*}"
+        parent="${parent:-/}"
+    done
+    if [[ ! -d "$parent" || ! -w "$parent" || ! -x "$parent" ]]; then
+        error "Cannot create $dest: parent $parent must be writable and searchable."
+        return 1
+    fi
+}
+
+check_copy_entry() {
+    local src="$1" dest="$2" omit="${3:-}" entry
+    if [[ -L "$dest" || "$src" -ef "$dest" ]]; then
+        error "Unsupported AI copy destination: $dest is a symlink or aliases its source. See README.md for Stow migration."
+        return 1
+    fi
+    if [[ ! -e "$dest" ]]; then
+        check_create_path "$dest" || return 1
+    fi
+
+    if [[ -d "$src" && ! -L "$src" ]]; then
+        if [[ ! -r "$src" || ! -x "$src" ]]; then
+            error "Cannot read or traverse AI copy source directory: $src"
+            return 1
+        fi
+        check_copy_dir "$dest" || return 1
+        # Check only paths the copy manages, not unrelated local files or tasks.
+        for entry in "$src"/* "$src"/.[!.]* "$src"/..?*; do
+            [[ -e "$entry" || -L "$entry" ]] || continue
+            [[ "${entry##*/}" != "$omit" ]] || continue
+            check_copy_entry "$entry" "$dest/${entry##*/}" || return 1
+        done
+    elif [[ ! -f "$src" || ! -r "$src" || -L "$src" ]]; then
+        error "AI copy source must be a readable regular file or directory: $src"
+        return 1
+    elif [[ -e "$dest" && ! -f "$dest" ]]; then
+        error "Incompatible AI copy destination: $dest. Resolve the conflict before copying."
+        return 1
+    elif [[ "$UPDATE_MODE" == true && -f "$dest" && ! -w "$dest" ]]; then
+        error "Cannot overwrite AI copy destination file: $dest"
+        return 1
+    fi
+}
+
+check_required_ai_sources() {
+    local path agent skill
+    local -a required=(.config/opencode/opencode.jsonc .ai-development/POLICY.md)
+    # These personas are referenced by opencode.jsonc.
+    for agent in architect developer explorer janitor orchestrator summarizer; do
+        required+=(".ai-development/agents/$agent/PERSONA.md")
+    done
+    # List every shipped skill explicitly so missing directories in a sparse
+    # checkout cannot disappear from the completeness check. Keep this in sync
+    # with .ai-development/skills when adding or removing a shipped skill.
+    for skill in TLDR debug development-pipeline guideme handover model-routing \
+        review session-summary state-tracker storage wait-what web-deep-search; do
+        required+=(".ai-development/skills/$skill/SKILL.md")
+    done
+    for path in "${required[@]}"; do
+        path="$AI_DIR/$path"
+        if [[ ! -f "$path" || ! -r "$path" || ! -s "$path" || -L "$path" ]]; then
+            error "Required AI source must be a nonempty readable regular file: $path"
+            return 1
+        fi
+    done
+}
+
+check_legacy_removal() {
+    local path="$1" parent="${1%/*}" entry
+    if [[ ! -w "$parent" || ! -x "$parent" ]]; then
+        error "Cannot remove legacy OpenCode path $path: parent $parent must be writable and searchable."
+        return 1
+    fi
+    # In sticky directories an unprivileged user must own the parent or entry.
+    # Bash's owner test follows symlinks, so do not use it to approve unlinking one.
+    if [[ "$EUID" != 0 && -k "$parent" && ! -O "$parent" && ( -L "$path" || ! -O "$path" ) ]]; then
+        error "Cannot verify permission to remove legacy OpenCode path $path from sticky directory $parent."
+        return 1
+    fi
+    # Like the existing cleanup, do not traverse symlinks within the legacy tree.
+    if [[ -d "$path" && ! -L "$path" ]]; then
+        if [[ ! -r "$path" || ! -x "$path" ]]; then
+            error "Cannot read or traverse legacy OpenCode directory: $path"
+            return 1
+        fi
+        for entry in "$path"/* "$path"/.[!.]* "$path"/..?*; do
+            [[ -e "$entry" || -L "$entry" ]] || continue
+            check_legacy_removal "$entry" || return 1
+        done
+    fi
+}
+
+check_copy_tree() {
+    local src="$1" dest="$2"
+    # Full setup retains its optional missing-source behavior.
+    if [[ "$UPDATE_MODE" != true && ! -d "$src" && ! -L "$src" ]]; then
+        check_copy_dir "$dest"
+    else
+        check_copy_entry "$src" "$dest" "${3:-}"
+    fi
+}
+
+preflight_ai_copy() {
+    local opencode_dest="$HOME/.config/opencode" legacy
+    if [[ "$UPDATE_MODE" == true ]]; then
+        check_required_ai_sources || return 1
+    fi
+    check_copy_dir "$HOME/.config" || return 1
+    check_copy_tree "$AI_DIR/.config/opencode" "$opencode_dest" || return 1
+    check_copy_tree "$AI_DIR/.ai-development" "$HOME/.ai-development" tasks || return 1
+    if [[ "$UPDATE_MODE" == true ]]; then
+        # Legacy cleanup also touches this path, even if it is not in the source.
+        check_copy_dir "$opencode_dest/skills" || return 1
+        legacy="$opencode_dest/skills/fadi"
+        if [[ -L "$legacy" ]]; then
+            error "Unsupported legacy OpenCode link: $legacy. See README.md for Stow migration."
+            return 1
+        fi
+        if [[ -e "$legacy" ]]; then
+            check_legacy_removal "$legacy" || return 1
+        fi
+    fi
+}
+
 # ─── Deploy OpenCode configuration ────────────────────────────────────────────
 cleanup_legacy_opencode() {
     local dest="$1"
@@ -208,6 +349,10 @@ deploy_opencode_configs() {
     local dest="$HOME/.config/opencode"
 
     if [[ ! -d "$src" || -z "$(ls -A "$src")" ]]; then
+        if [[ "$UPDATE_MODE" == true ]]; then
+            error "Required AI source tree became unavailable: $src"
+            return 1
+        fi
         warn "No opencode configs found in $src — skipping"
         return 0
     fi
@@ -237,22 +382,27 @@ deploy_ai_development() {
     local dest="$HOME/.ai-development"
 
     if [[ ! -d "$src" || -z "$(ls -A "$src")" ]]; then
+        if [[ "$UPDATE_MODE" == true ]]; then
+            error "Required AI source tree became unavailable: $src"
+            return 1
+        fi
         warn "No AI development definitions found in $src — skipping"
         return 0
     fi
 
-    if [[ "$UPDATE_MODE" == true ]]; then
-        info "Replacing managed AI development definitions..."
-        rm -rf "$dest"
-        mkdir -p "$dest"
-        cp -r "$src/." "$dest/"
-        success "Managed AI development definitions updated"
-    else
-        info "Adding missing AI development definitions..."
-        mkdir -p "$dest"
-        cp -R -n "$src/." "$dest/"
-        success "Missing AI development definitions added to $dest"
-    fi
+    mkdir -p "$dest"
+    # Task records are user state, not managed configuration.
+    local entry
+    for entry in "$src"/* "$src"/.[!.]* "$src"/..?*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        [[ "${entry##*/}" != tasks ]] || continue
+        if [[ "$UPDATE_MODE" == true ]]; then
+            cp -R "$entry" "$dest/"
+        else
+            cp -R -n "$entry" "$dest/"
+        fi
+    done
+    success "AI development definitions copied; local tasks preserved"
 }
 
 # ─── Pull Ollama models ───────────────────────────────────────────────────────
@@ -289,7 +439,7 @@ main() {
     echo ""
 
     if [[ "$UPDATE_MODE" == true ]]; then
-        warn 'Update may overwrite or delete contents of ~/.ai-development, including your user configuration.'
+        warn 'Matching managed files in ~/.ai-development may be overwritten; local tasks are preserved.'
         warn 'Matching files in ~/.config/opencode may be overwritten; legacy skills/fadi may be removed. Existing agent files are preserved.'
         if [[ ! -t 0 ]]; then
             error "Update requires interactive confirmation; no changes made."
@@ -303,6 +453,7 @@ main() {
             return 1
         fi
         echo ""
+        preflight_ai_copy || return 1
         info "Updating managed AI configuration only..."
         deploy_opencode_configs
         deploy_ai_development
@@ -310,6 +461,7 @@ main() {
         return
     fi
 
+    preflight_ai_copy || return 1
     check_python
     echo ""
 

@@ -3,7 +3,9 @@
 **Keywords:** scribe, reporter, handoff
 
 Use only the supplied reports. Compress them; never forward the reports
-themselves or mission history. Return the outcome, review result, changed files,
-branch and commit SHA only when an explicitly authorized commit was made,
-validation not run, persistent decisions, and next action or blocker. Do not
-inspect files or use tools.
+themselves or mission history. Report the outcome, review result, and next
+action or blocker using the
+[handover skill's inbound report rules](../../skills/handover/SKILL.md#inbound-report).
+Include branch and worktree when applicable, a SHA only for an explicitly
+authorized commit, and actual validation and its limits, including checks not
+run. Do not inspect files or use tools.
