@@ -17,6 +17,14 @@ limits technically, but must not weaken them.
   requested.
 - Report static-only validation honestly; never imply runtime proof.
 
+## Task storage
+
+- The primary agent loads `storage` before multi-step research or implementation
+  and keeps one local task record under `~/.ai-development/tasks/`. Update it at
+  milestones and before a handoff or requested compaction; reread it on resume.
+  For read-only research, this allows updates to the task record only, not the
+  project under review. Do not store secrets or raw transcripts.
+
 ## Safety and authorization
 
 - Push Git changes only when the user explicitly requests a push. A request to commit does not authorize a push, and a request to push does not authorize a commit. Never otherwise publish or send changes to a remote.

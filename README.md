@@ -61,9 +61,10 @@ untracked local source.
 
 On a first run, `ai.sh` adds only missing repository-managed OpenCode and
 AI-development entries, preserving files already present in their destination
-directories. `ai.sh --update` replaces the repository-managed
-`~/.ai-development` tree and updates repository-managed OpenCode files; invoke
-it only when that replacement is intended. Update requires interactive
+directories. `ai.sh --update` overwrites matching managed files in
+`~/.ai-development` and updates repository-managed OpenCode files. Unmatched
+AI-development files are kept, and `~/.ai-development/tasks/` is left alone.
+Update requires interactive
 confirmation. Existing files in `~/.config/opencode/agents` are not deleted:
 review them for conflicts with the configured agents and remove any unwanted
 files manually. File-based definitions can merge with direct configuration.

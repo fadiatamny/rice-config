@@ -30,7 +30,7 @@ UPDATE_MODE=false
 
 usage() {
     echo "Usage: $(basename "$0") [--update]"
-    echo "  --update  Replace managed OpenCode and AI-development configuration only."
+    echo "  --update  Refresh managed OpenCode and AI-development configuration only."
 }
 
 for arg in "$@"; do
@@ -241,18 +241,19 @@ deploy_ai_development() {
         return 0
     fi
 
-    if [[ "$UPDATE_MODE" == true ]]; then
-        info "Replacing managed AI development definitions..."
-        rm -rf "$dest"
-        mkdir -p "$dest"
-        cp -r "$src/." "$dest/"
-        success "Managed AI development definitions updated"
-    else
-        info "Adding missing AI development definitions..."
-        mkdir -p "$dest"
-        cp -R -n "$src/." "$dest/"
-        success "Missing AI development definitions added to $dest"
-    fi
+    mkdir -p "$dest"
+    # Task records are user state, not managed configuration.
+    local entry
+    for entry in "$src"/* "$src"/.[!.]* "$src"/..?*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        [[ "${entry##*/}" != tasks ]] || continue
+        if [[ "$UPDATE_MODE" == true ]]; then
+            cp -R "$entry" "$dest/"
+        else
+            cp -R -n "$entry" "$dest/"
+        fi
+    done
+    success "AI development definitions copied; local tasks preserved"
 }
 
 # ─── Pull Ollama models ───────────────────────────────────────────────────────
@@ -289,7 +290,7 @@ main() {
     echo ""
 
     if [[ "$UPDATE_MODE" == true ]]; then
-        warn 'Update may overwrite or delete contents of ~/.ai-development, including your user configuration.'
+        warn 'Matching managed files in ~/.ai-development may be overwritten; local tasks are preserved.'
         warn 'Matching files in ~/.config/opencode may be overwritten; legacy skills/fadi may be removed. Existing agent files are preserved.'
         if [[ ! -t 0 ]]; then
             error "Update requires interactive confirmation; no changes made."
