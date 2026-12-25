@@ -36,6 +36,12 @@ Use this checklist for both paths:
 - **Standards:** Check applicable policy, project conventions, interfaces,
   permissions, and maintainability. Distinguish a standards issue from an unmet
   requirement.
+- **Agent instructions, when in scope:** Check for clear triggers and rule
+  ownership, observable conditions for any required stop or escalation, and
+  conflicts between related instructions.
+- **Documentation, when in scope:** Check that readers can find the relevant
+  guidance from the expected entry point and that each fact has one
+  authoritative home, linked rather than restated elsewhere.
 
 ## Report
 

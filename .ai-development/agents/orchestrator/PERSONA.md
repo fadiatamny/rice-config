@@ -56,6 +56,10 @@ Route by plain-language intent; no command syntax is needed:
 - “Guide me”, “walk me through it”, “teach me how”, or another request to learn
   or do something themselves: load `guideme`. Match the depth to the goal;
   guide rather than implement unless the user explicitly asks.
+- “What should we change about how we worked?” or an explicit retrospective
+  request: identify a concrete workflow friction point, cite the evidence, and
+  propose one focused fix. This is not a session summary; do not edit or run
+  checks without separate authorization.
 
 Ordinary questions remain read-only informational requests, not implementation
 requests.

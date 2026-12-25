@@ -15,6 +15,9 @@ a separate notes file.
 - `TASK.md`: primary owner, current task status, blockers affecting the task,
   and next action. Before nontrivial coding, add a concise spec: problem,
   intended outcome, scope and non-goals, and key decisions with rationale.
+  Keep substantial design decisions here unless project documentation edits
+  are in scope. Separate accepted decisions, open decisions, and in-scope
+  unknowns; link each unresolved item to the slices it affects, if any.
   For each observable acceptance criterion, record where and how to verify
   it and an expected result derived independently of the implementation.
   For an approval gate, record what is paused and what the user needs to
@@ -26,9 +29,10 @@ a separate notes file.
   Make slices independently verifiable where practical. Record the planned
   check (where, how, and expected result) separately from actual evidence
   (what was checked, result, evidence location, and any omissions or static
-  limits). Select ready slices whose prerequisites are met and which have no
-  live blocker; proceed only within current authorization. Keep slice status
-  here, not in a parallel tracker or a duplicate list.
+  limits). Select only authorized slices with met prerequisites and no live
+  blockers. An open decision or unknown blocks a slice if it prevents meeting
+  the slice's criteria. Keep slice status here, not in a parallel tracker or
+  a duplicate list.
 - `NOTES.md` (when useful): source links, checkout paths and revisions, evidence,
   findings, and rejected options. Link supporting detail from the relevant
   criterion or slice rather than duplicating status or pasting raw output.

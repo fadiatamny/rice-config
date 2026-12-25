@@ -65,4 +65,12 @@ description: The development pipeline for any implementation request. Load befor
 If parallel work collides, stop the merge, refresh state, redefine ownership, and
 dispatch only the reconciliation work.
 
+If a design decision depends on one concrete unknown, consider a prototype
+only with the user's explicit authorization. Define the question, use an
+isolated, disposable artifact outside the production change, and stop once
+the question is answered or the agreed limit is reached. Record what was
+learned and the resulting decision or remaining uncertainty in the `storage`
+record. Prototype approval does not authorize execution checks, integration,
+or other work.
+
 Request compaction only at a milestone the user identifies; never automatically.
