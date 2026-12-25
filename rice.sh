@@ -20,6 +20,7 @@ UPDATE_MODE=false
 usage() {
     echo "Usage: $(basename "$0") [--update]"
     echo "  --update  Replace managed rice and AI-development configuration only."
+    echo "            Requires separate interactive confirmations for rice and AI."
 }
 
 for arg in "$@"; do
@@ -222,9 +223,25 @@ show_menu() {
 
 main() {
     if [[ "$UPDATE_MODE" == true ]]; then
-        info "Updating managed rice and AI configuration..."
+        if [[ ! -t 0 ]]; then
+            error "Update requires interactive confirmation; no changes made."
+            return 1
+        fi
+
+        warn 'Managed rice files may be overwritten and managed config directories replaced.'
+        local rice_choice
+        echo -en "  ${BOLD}Proceed with rice configuration update? [y/N]:${RESET} "
+        if ! read -r rice_choice || [[ ! "$rice_choice" =~ ^([Yy]|[Yy][Ee][Ss])$ ]]; then
+            echo ""
+            info "Update cancelled; no changes made."
+            return 1
+        fi
+        echo ""
+
+        # ai.sh prompts separately before deploying anything.
+        bash "$RICE_DIR/ai.sh" --update || return "$?"
+        info "Updating managed rice configuration..."
         deploy_configs
-        bash "$RICE_DIR/ai.sh" --update
         success "Managed configuration updated."
         return
     fi

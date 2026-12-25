@@ -64,8 +64,13 @@ AI-development entries, preserving files already present in their destination
 directories. `ai.sh --update` overwrites matching managed files in
 `~/.ai-development` and updates repository-managed OpenCode files. Unmatched
 AI-development files are kept, and `~/.ai-development/tasks/` is left alone.
-Update requires interactive
-confirmation. Existing files in `~/.config/opencode/agents` are not deleted:
+
+`ai.sh --update` requires interactive confirmation. `rice.sh --update` asks
+first about replacing managed rice configs, then runs `ai.sh --update` for its
+own confirmation. Both approvals are required before any deployment. If the
+AI update does not succeed, rice configs are not deployed.
+
+Existing files in `~/.config/opencode/agents` are not deleted:
 review them for conflicts with the configured agents and remove any unwanted
 files manually. File-based definitions can merge with direct configuration.
 
@@ -76,11 +81,13 @@ handovers for the next decision. Explorer can fan out only to focused Explorer
 subagents, does not own the implementation pipeline, and cannot be selected as
 a primary chat agent.
 
-`.ai-development/POLICY.md` is the portable, always-loaded baseline for every
-runner. Agent personas and skills are loaded only when that role or protocol is
-needed. OpenCode registers agents directly in `.config/opencode/opencode.jsonc`
-and loads each portable `.ai-development/agents/<name>/PERSONA.md` as its system
-prompt. The retained `AGENT.md` files also contain agent metadata and permissions;
+[Development Flow](.ai-development/FLOW.md) is a human-only workflow reference,
+not an agent instruction. `.ai-development/POLICY.md` is the portable,
+always-loaded baseline for every runner. Agent personas and skills are loaded
+only when that role or protocol is needed. OpenCode registers agents directly
+in `.config/opencode/opencode.jsonc` and loads each portable
+`.ai-development/agents/<name>/PERSONA.md` as its system prompt. The retained
+`AGENT.md` files also contain agent metadata and permissions;
 keep those definitions aligned with the configuration until their separate removal
 is authorized. The installer no longer generates combined agent files.
 

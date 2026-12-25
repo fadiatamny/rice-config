@@ -1,6 +1,12 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "orchestrator",
+  // Do not pre-approve broad tool or shell permissions. Keep routine defaults
+  // and ask before calling tools on the visible MCP server.
+  // "playwright_*" does not match the separate "playwright-headless" server.
+  "permissions": [
+    {"action": "playwright_*", "resource": "*", "effect": "ask"},
+  ],
   "agents": {
     "architect": {
       "description": "Architecture planner. Keywords: analyst, specifier, planner. Defines acceptance criteria, dependencies, and safe work boundaries without editing.",
@@ -13,6 +19,7 @@
         {"action": "webfetch", "resource": "*", "effect": "deny"},
         {"action": "websearch", "resource": "*", "effect": "deny"},
         {"action": "ddg-search_*", "resource": "*", "effect": "deny"},
+        {"action": "playwright_*", "resource": "*", "effect": "deny"},
         {"action": "opencode_*", "resource": "*", "effect": "deny"},
         {"action": "execute", "resource": "*", "effect": "deny"},
         {"action": "question", "resource": "*", "effect": "deny"},
@@ -25,6 +32,7 @@
       "color": "#3ddc84",
       "system": "{file:~/.ai-development/agents/developer/PERSONA.md}",
       "permissions": [
+        {"action": "playwright_*", "resource": "*", "effect": "deny"},
         {"action": "subagent", "resource": "*", "effect": "deny"},
         {"action": "question", "resource": "*", "effect": "deny"},
       ],
@@ -37,6 +45,7 @@
       "permissions": [
         {"action": "subagent", "resource": "*", "effect": "deny"},
         {"action": "subagent", "resource": "explorer", "effect": "allow"},
+        {"action": "playwright_*", "resource": "*", "effect": "deny"},
         {"action": "opencode_*", "resource": "*", "effect": "deny"},
         {"action": "execute", "resource": "*", "effect": "deny"},
       ],
@@ -51,6 +60,7 @@
         {"action": "webfetch", "resource": "*", "effect": "deny"},
         {"action": "websearch", "resource": "*", "effect": "deny"},
         {"action": "ddg-search_*", "resource": "*", "effect": "deny"},
+        {"action": "playwright_*", "resource": "*", "effect": "deny"},
         {"action": "opencode_*", "resource": "*", "effect": "deny"},
         {"action": "execute", "resource": "*", "effect": "deny"},
         {"action": "question", "resource": "*", "effect": "deny"},
@@ -89,8 +99,6 @@
     // Allows Orchestrator → Explorer → focused Explorer research handoffs.
     "subagent_depth": 2,
   },
-  // Do not pre-approve broad tool or shell permissions. OpenCode's defaults keep
-  // routine work prompt-free; non-negotiable operational limits are instructions.
   "providers": {
     // OpenCode discovers additional locally installed Ollama models automatically.
     "ollama": {
@@ -123,9 +131,9 @@
       },
       "playwright": {
         "type": "local",
-        // Visible tool: use only for explicitly requested interactive browsing.
-        // Remove "--isolated" for a persistent profile; optionally add
-        // "--user-data-dir", "/absolute/path/to/profile" for a separate profile.
+        // This command uses the default persistent profile. Add "--isolated"
+        // for an in-memory profile or "--user-data-dir", "/absolute/path/to/profile"
+        // for a separate persistent profile.
         // Concurrent browser instances cannot share a persistent profile.
         // Add "--browser", "firefox" (or "chrome", "webkit", "msedge").
         // Add "--executable-path", "/absolute/path/to/browser" for a custom executable.

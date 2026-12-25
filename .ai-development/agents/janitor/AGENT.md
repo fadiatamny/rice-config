@@ -15,6 +15,9 @@ permissions:
   - action: "ddg-search_*"
     resource: "*"
     effect: deny
+  - action: "playwright_*"
+    resource: "*"
+    effect: deny
   - action: "opencode_*"
     resource: "*"
     effect: deny
