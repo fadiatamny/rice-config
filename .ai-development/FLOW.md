@@ -13,17 +13,22 @@ flowchart TD
     intake["Implementation request or resume"] --> check["Check scope, task status, and authorization"]
     check --> approval{"Waiting for approval?"}
     approval -->|Yes| paused["Record what is paused and what needs approval"]
-    paused -->|Explicit user go-ahead| resume["Recheck authorization and files; resume paused step"]
-    approval -->|No| plan["Plan acceptance criteria and file scope"]
-    plan --> tiny{"Tiny, clear, low-risk change?"}
+    paused -->|Explicit user go-ahead| recheck["Recheck authorization, blockers, and files"]
+    recheck --> resumeReady{"Unblocked and authorized?"}
+    resumeReady -->|Yes| resume["Resume paused step"]
+    resumeReady -->|No| hold["Stop; report the blocker or missing authorization"]
+    approval -->|No| ready{"Unblocked and authorized?"}
+    ready -->|No| hold
+    ready -->|Yes| tiny{"Tiny, clear, low-risk change?"}
     tiny -->|Yes| direct["Implement directly"]
-    tiny -->|No| assign["Map tasks and assign as needed"]
-    assign --> implement["Implement within assigned scope"]
+    tiny -->|No| spec["Record spec before coding: outcome, boundaries, criteria and expected checks"]
+    spec --> assign["For substantial work, track slices locally and select ready ones"]
+    assign --> implement["Implement in scope; where TDD fits and is authorized, fail → fix → same check passes per slice"]
     implement --> formal{"Would independent review reduce risk?"}
     direct --> self["Self-check: no formal verdict"]
     formal -->|No| self
     formal -->|Yes| review["Janitor static review: pinned base, scope, evidence"]
-    self --> close["Close and report validation limits"]
+    self --> close["Report evidence, omissions and validation limits against criteria"]
     review -->|PASS| close
     review -->|First FAIL| repair["One focused repair"]
     repair --> rereview["Fresh Janitor review"]
@@ -35,10 +40,11 @@ flowchart TD
 
 | Step | What happens | Source |
 | --- | --- | --- |
-| Plan and assign | Define acceptance criteria and file boundaries. Architect helps with consequential decisions; Orchestrator brings the questions to the user. | [Development pipeline](skills/development-pipeline/SKILL.md), [Architect](agents/architect/PERSONA.md), [Handover](skills/handover/SKILL.md) |
-| Track and pause | One primary agent owns the local record. A requested pause stays in effect across handoff and resume until the user explicitly says to proceed. | [Storage](skills/storage/SKILL.md) |
-| Implement | Refresh relevant files before deciding or editing. Stay within assigned scope and preserve unrelated work. | [State tracker](skills/state-tracker/SKILL.md), [Development pipeline](skills/development-pipeline/SKILL.md) |
-| Review | Self-check tiny changes. For formal review, pin the base and scope and provide evidence; only Janitor issues PASS or FAIL. Formal review is static. | [Review checklist](skills/review/SKILL.md), [Janitor persona](agents/janitor/PERSONA.md) |
+| Check and pause | Check scope, task status and authorization. Stop before choosing the tiny or spec-first path if blocked or unauthorized; report the blocker or missing authorization. A requested pause survives handoff and resume; record what is paused and what needs approval. After explicit user go-ahead, recheck authorization, blockers and files; resume the paused step only if unblocked and authorized. | [Storage](skills/storage/SKILL.md) |
+| Plan | Keep tiny, clear, low-risk changes lightweight. Otherwise, before coding, record the problem, outcome and non-goals, key decisions, and observable criteria with where and how to check them against independently expected results. Architect helps with consequential decisions; Orchestrator brings material questions to the user. | [Development pipeline](skills/development-pipeline/SKILL.md), [Architect](agents/architect/PERSONA.md) |
+| Track and assign | One primary agent owns the local record. For substantial work, give slices stable IDs and track outcome, exact file scope, owner, status, real blockers, and planned checks separately from actual evidence. Select ready, authorized slices and make them independently verifiable where practical. | [Storage](skills/storage/SKILL.md), [Handover](skills/handover/SKILL.md) |
+| Implement | Refresh relevant files, stay in scope, and preserve unrelated work. Where TDD fits and execution is explicitly authorized, confirm one public-behavior check fails for the intended reason, make the minimal fix, and confirm the same check passes. Repeat for the next applicable slice. New tests are not mandatory; do not execute checks without explicit permission. | [State tracker](skills/state-tracker/SKILL.md), [Development pipeline](skills/development-pipeline/SKILL.md) |
+| Review | Self-check when independent review would not materially reduce risk. For formal review, pin the base and scope and provide evidence; only Janitor issues PASS or FAIL. Formal review is static. Map evidence and omissions to criteria and state validation limits. | [Review checklist](skills/review/SKILL.md), [Janitor persona](agents/janitor/PERSONA.md) |
 | Repair or hand off | On formal FAIL, allow one focused repair and re-review. If it still fails, stop and ask the user. Report decisions, blockers, and validation limits. | [Development pipeline](skills/development-pipeline/SKILL.md), [Handover](skills/handover/SKILL.md) |
 
 For a bug or regression, Developer uses the [debug skill](skills/debug/SKILL.md)

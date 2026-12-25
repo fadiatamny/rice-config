@@ -5,23 +5,35 @@ description: Create, update, and resume durable local task notes for multi-step 
 
 # Storage
 
-Use one directory per task: `~/.ai-development/tasks/YYYY-MM-DD-short-slug/`.
+Use one local record per project task:
+`~/.ai-development/tasks/YYYY-MM-DD-short-slug/`.
 Reuse the existing task directory on resume; if a new task's name collides, use
 a unique suffix. Name one primary owner in `TASK.md`; that agent maintains the
 record. Subagents return findings through `handover` unless explicitly assigned
 a separate notes file.
 
-- `TASK.md`: primary owner, objective, scope and exclusions, current status,
-  accepted decisions and rationale, blockers, validation actually performed,
-  and the next action. For an approval gate, record what is paused and what
-  the user needs to approve.
-- `TODO.md`: an ordered checklist. For each delegated item, record the assigned
-  agent, exact scope, and expected result. Mark items complete only when
-  verified or clearly note the limits of static review.
+- `TASK.md`: primary owner, current task status, blockers affecting the task,
+  and next action. Before nontrivial coding, add a concise spec: problem,
+  intended outcome, scope and non-goals, and key decisions with rationale.
+  For each observable acceptance criterion, record where and how to verify
+  it and an expected result derived independently of the implementation.
+  For an approval gate, record what is paused and what the user needs to
+  approve. For work without slices, record actual validation and its limits
+  here, separately from the plan.
+- `TODO.md` (substantial work): one ordered slice list with stable IDs. For
+  each slice, record outcome and linked criteria, exact file scope, owner,
+  status, and prerequisites or real blockers (with what would clear them).
+  Make slices independently verifiable where practical. Record the planned
+  check (where, how, and expected result) separately from actual evidence
+  (what was checked, result, evidence location, and any omissions or static
+  limits). Select ready slices whose prerequisites are met and which have no
+  live blocker; proceed only within current authorization. Keep slice status
+  here, not in a parallel tracker or a duplicate list.
 - `NOTES.md` (when useful): source links, checkout paths and revisions, evidence,
-  findings, and rejected options. Link to evidence instead of pasting raw output.
+  findings, and rejected options. Link supporting detail from the relevant
+  criterion or slice rather than duplicating status or pasting raw output.
 
-Use exactly one current status:
+Use exactly one current task status in `TASK.md`:
 
 - **active** — work can proceed within existing authorization.
 - **waiting for approval** — work has paused pending the user's explicit
@@ -35,9 +47,13 @@ through handoff, compaction, and resume. Do not start, delegate, or continue
 the paused work until the user explicitly gives the go-ahead. A handoff,
 reopening the task, or a recorded next action is not authorization.
 
-Create `TASK.md` and `TODO.md` before work begins. Refresh the record when a
-decision or blocker changes, at each milestone, and before handoff or requested
-compaction. On resume, read `TASK.md` and `TODO.md` first, then relevant notes.
+Create `TASK.md` before multi-step work begins and `TODO.md` before starting
+substantial implementation. Tiny, unambiguous changes do not need a separate
+spec or slice list. Refresh the record when a decision, status, blocker, or
+evidence changes, at each milestone, and before handoff or requested
+compaction. Mark slices complete only when verified to the agreed extent;
+record missing checks and static limits without implying runtime proof.
+On resume, read `TASK.md` and any `TODO.md` first, then relevant linked notes.
 Check status and authorization, then confirm current file state before
 continuing; notes do not override current files, policy, or the user's latest
 instructions.

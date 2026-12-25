@@ -15,8 +15,9 @@ Use this checklist for both paths:
 ## Pin the evidence
 
 1. Identify the task, acceptance criteria, exclusions, checkout (when relevant),
-   and exact paths under review. Pin the comparison base (commit SHA or
-   identified baseline snapshot) and the candidate revision or snapshot.
+   and exact paths under review. Use the recorded spec and slice IDs where
+   applicable. Pin the comparison base (commit SHA or identified baseline
+   snapshot) and the candidate revision or snapshot.
 2. Account for committed differences from the base, staged and unstaged edits,
    and relevant untracked files, as applicable. Include untracked file contents
    when needed to review them; a file name alone is not a diff. Split out
@@ -28,8 +29,10 @@ Use this checklist for both paths:
 
 ## Check separately
 
-- **Specification:** Map the changes to each acceptance criterion. Check for
-  omissions, boundary cases, regressions, and changes outside scope.
+- **Specification:** Map each acceptance criterion to the actual evidence
+  against its expected result, and identify any missing or partial coverage
+  for that criterion. A planned check is not evidence. Check for omissions,
+  boundary cases, regressions, and changes outside scope.
 - **Standards:** Check applicable policy, project conventions, interfaces,
   permissions, and maintainability. Distinguish a standards issue from an unmet
   requirement.
@@ -38,8 +41,10 @@ Use this checklist for both paths:
 
 Cite evidence by `path:line`, diff hunk, or another precise location. State what
 was covered, what could not be checked, and which validation was not run. Formal
-review is static only; it does not establish runtime behavior. Janitor returns
-PASS only when the evidence supports the scoped requirements and standards;
-otherwise return FAIL with actionable findings or the exact evidence needed.
+review is static only: Janitor may inspect supplied execution evidence, but
+does not execute checks or claim runtime behavior from static review. Janitor
+returns PASS only when the evidence supports the scoped requirements and
+standards; otherwise return FAIL with actionable findings or the exact
+evidence needed.
 If Janitor makes a narrow fix, refresh and review the resulting candidate before
 issuing the verdict.

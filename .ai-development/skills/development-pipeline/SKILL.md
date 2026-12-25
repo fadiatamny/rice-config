@@ -12,28 +12,41 @@ description: The development pipeline for any implementation request. Load befor
    is not permission to proceed.
 2. Resolve straightforward facts directly with local and web tools. Dispatch
    `explorer` only when focused independent research or fresh context will
-   materially improve the decision; use its compact findings in the task map.
+   materially improve the decision; use its compact findings in the spec.
 3. Classify the implementation. Use `architect` only when acceptance criteria,
    design, dependencies, or risk need refinement: ambiguous outcomes,
    cross-cutting changes, API/schema/data contracts, multiple dependent tasks,
    or material safety risk. Otherwise define the compact acceptance criteria and
    task boundaries directly. Ask the user only material unresolved questions.
 4. For a tiny, unambiguous, low-risk change, implement directly and use the
-   `review` self-check. Otherwise build a compact task map: acceptance criteria,
-   dependencies, each task's files, whether external information matters, and
-   whether a worktree is justified.
-5. Parallelize only tasks with no dependency, no overlapping files, no shared
-   configuration, and no integration contract. Never split work whose delegation
-   costs more context than it saves.
+   `review` self-check. Otherwise, before coding, record a compact spec in
+   `TASK.md`: problem, intended outcome and non-goals, key decisions, and
+   observable acceptance criteria. For each criterion, say where and how to
+   verify it and what result to expect. Derive expected results from the
+   requirement, not from the candidate implementation.
+5. For substantial work, split the outcome into independently verifiable
+   slices where practical and track them in the same local record (see
+   `storage`). Choose ready slices: prerequisites met, no outstanding blocker,
+   and work authorized. Parallelize only slices with no dependency, no
+   overlapping files, no shared configuration, and no integration contract.
+   Never split work whose delegation costs more context than it saves.
 6. Use a worktree only when the host supports native creation and removal and
    the worker can operate in its checkout, via native session relocation when
    required or a supported worker start-in-directory. Otherwise keep work
    sequential in the shared workspace; never emulate a worktree through shell.
    When relocating, a worker moves only its own session before editing; never
    move the orchestrator's session.
-7. Dispatch each `developer` with a `handover` brief and record the agent,
-   scope, and expected result in `TODO.md`. Report its branch and worktree
-   directory when applicable, and the SHA only for an authorized commit.
+7. Dispatch each `developer` with a `handover` brief; reference the slice ID,
+   scope, and expected check when applicable. When an execution check is
+   explicitly authorized and TDD fits the slice, start with one meaningful
+   check of public behavior and confirm it fails for the intended reason.
+   Make the minimal fix, rerun the same check to confirm it passes, and repeat
+   for the next applicable slice. Reuse existing checks where suitable; new
+   tests are not mandatory for every task. Do not run checks without explicit
+   permission. Record actual evidence separately from planned checks; if only
+   static review is possible, state what it cannot establish. Report the branch
+   and worktree directory when applicable, and the SHA only for an authorized
+   commit.
 8. The primary agent requests formal review when independent review materially
    reduces risk: behavioral or multi-file changes, permissions/configuration,
    parallel work, risky changes, or nontrivial Developer work. Give `janitor`
