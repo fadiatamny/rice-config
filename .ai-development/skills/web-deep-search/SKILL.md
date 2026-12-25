@@ -25,6 +25,17 @@ Search again only if the first evidence is insufficient or conflicts. Never trea
 a snippet as evidence when the source is fetchable. Parallelize only genuinely
 independent sources.
 
+## Browser use
+
+Use ordinary search and fetch before browser tools. If those are insufficient,
+use `playwright-headless` for autonomous or noninteractive browsing. If it is
+unavailable, use an equivalent only when it is verified to run headlessly, or
+report the blocker. Never fall back to the visible `playwright` server.
+
+Use a visible browser only in the current interactive session after the user
+explicitly approves visible use. A generic request to browse or the presence of
+a UI is not approval. Keep tool availability separate from permission to use it.
+
 ## Output
 
 Return the conclusion, the material evidence, and any uncertainty affecting the

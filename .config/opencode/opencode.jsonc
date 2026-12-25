@@ -123,6 +123,7 @@
       },
       "playwright": {
         "type": "local",
+        // Visible tool: use only for explicitly requested interactive browsing.
         // Remove "--isolated" for a persistent profile; optionally add
         // "--user-data-dir", "/absolute/path/to/profile" for a separate profile.
         // Concurrent browser instances cannot share a persistent profile.
