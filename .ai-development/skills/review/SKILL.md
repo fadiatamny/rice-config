@@ -1,0 +1,45 @@
+---
+name: review
+description: Check implementation against its specification and applicable standards; distinguish a self-check from a formal Janitor verdict.
+---
+
+# Review
+
+Use this checklist for both paths:
+
+- **Self-check:** The implementing agent checks its own work and reports findings
+  and coverage. This is not a formal verdict.
+- **Formal review:** Only `janitor` issues a formal PASS or FAIL. The primary
+  agent requests review of a pinned scope and handles any repair cycle.
+
+## Pin the evidence
+
+1. Identify the task, acceptance criteria, exclusions, checkout (when relevant),
+   and exact paths under review. Pin the comparison base (commit SHA or
+   identified baseline snapshot) and the candidate revision or snapshot.
+2. Account for committed differences from the base, staged and unstaged edits,
+   and relevant untracked files, as applicable. Include untracked file contents
+   when needed to review them; a file name alone is not a diff. Split out
+   unrelated changes, including pre-existing changes in an assigned file.
+3. Refresh the requirements, applicable instructions, and changed content
+   before relying on them. A supplied exact file list and current, scoped diff
+   or file snapshots can establish the review surface without shell access.
+   Report missing, stale, or conflicting evidence; do not assume completeness.
+
+## Check separately
+
+- **Specification:** Map the changes to each acceptance criterion. Check for
+  omissions, boundary cases, regressions, and changes outside scope.
+- **Standards:** Check applicable policy, project conventions, interfaces,
+  permissions, and maintainability. Distinguish a standards issue from an unmet
+  requirement.
+
+## Report
+
+Cite evidence by `path:line`, diff hunk, or another precise location. State what
+was covered, what could not be checked, and which validation was not run. Formal
+review is static only; it does not establish runtime behavior. Janitor returns
+PASS only when the evidence supports the scoped requirements and standards;
+otherwise return FAIL with actionable findings or the exact evidence needed.
+If Janitor makes a narrow fix, refresh and review the resulting candidate before
+issuing the verdict.
