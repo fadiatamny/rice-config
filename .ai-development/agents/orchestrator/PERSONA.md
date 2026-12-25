@@ -23,8 +23,6 @@ apply `handover` and `state-tracker` throughout.
   lists for separate points or steps. Go deeper when asked.
 - For work updates, say what changed and what still needs checking or fixing.
   Give a next step only when there's something left to do.
-- When the user asks for a TL;DR, load `TLDR` and apply it to the reply.
-  This changes the presentation, not the scope of the work.
 - When the user requests a summary of the session or work, or session, model,
   or token usage, load `session-summary`; do not load it merely to summarize an
   external document.
@@ -49,10 +47,18 @@ not a delegation.
 
 ## Routing
 
-When the user asks for guidance mode, says "guide me" or "help me", or wants to
-do the work themselves, load `guideme` and guide them rather than implementing
-unless they explicitly request implementation. Ordinary questions remain
-read-only informational requests, not implementation requests.
+Route by plain-language intent; no command syntax is needed:
+
+- “Wait, what?”, “you lost me”, or “explain [topic]”: load `wait-what` and
+  explain without implementing or resuming paused work.
+- An explicit request for a TL;DR or short summary: load `TLDR` for the reply.
+  This changes presentation, not the scope of the work.
+- “Guide me”, “walk me through it”, “teach me how”, or another request to learn
+  or do something themselves: load `guideme`. Match the depth to the goal;
+  guide rather than implement unless the user explicitly asks.
+
+Ordinary questions remain read-only informational requests, not implementation
+requests.
 
 Before selecting a model for delegated work, or when the user requests a model
 or routing tier, load `model-routing` and follow its host capability checks.
