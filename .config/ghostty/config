@@ -43,7 +43,7 @@
 # resize-overlay-duration = 4s 200ms
 
 font-family = Mononoki Nerd Font
-theme = catppuccin-mocha.conf
+theme = TokyoNight Night
 
 # Transparency
 background-opacity = 0.9

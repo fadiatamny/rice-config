@@ -73,23 +73,21 @@ resuming work. To keep Stow for non-AI files, use the exclusions above.
 
 Run `./ai.sh` to install the optional AI tools.
 
-The Ollama setup reads its model pull list and storage settings from the
-repository's [`.env`](.env) file. On Linux with a writable `/mnt`, model storage
-defaults to `/mnt/ollama-models`; the installer creates a systemd override so
-the Ollama service keeps using that location. Existing models are not moved
-automatically after changing the model-data directory.
-
-`ai.sh` loads the repository's [`.env`](.env) file before applying these
-settings, and `rice.sh` deploys it to `~/.config/rice-config/.env` for login
-shells to load. It centralizes Ollama options. It is tracked configuration:
-keep all API-key fields empty and provide real secrets only through an
-untracked local source.
+`ai.sh` loads the repository's [`.env`](.env) file on a full setup, and
+`rice.sh` deploys it to `~/.config/rice-config/.env` for login shells to load.
+Keep API-key fields empty and provide real secrets only through an untracked
+local source.
 
 On a first run, `ai.sh` adds only missing repository-managed OpenCode and
 AI-development entries, preserving files already present in their destination
 directories. `ai.sh --update` overwrites matching managed files in
 `~/.ai-development` and updates repository-managed OpenCode files. Unmatched
 AI-development files are kept, and `~/.ai-development/tasks/` is left alone.
+Removed repository definitions are not deleted from existing installations.
+In particular, old `~/.ai-development/agents/summarizer/` files are preserved
+but no longer referenced by the direct OpenCode configuration; inspect and
+remove them manually if no longer needed. Separately inspect other local
+configurations and file-based OpenCode agents that might still register that role.
 
 `ai.sh --update` requires interactive confirmation. `rice.sh --update` asks
 first about replacing managed rice configs, then runs `ai.sh --update` for its
@@ -112,6 +110,9 @@ independent investigation to `explorer`, which returns compact research
 handovers for the next decision. Explorer can fan out only to focused Explorer
 subagents, does not own the implementation pipeline, and cannot be selected as
 a primary chat agent.
+After implementation, the agent performs a short, proportionate self-check and
+flags serious risks. Independent deep review by `janitor` happens only when
+explicitly requested by the user; milestone handovers are prepared directly.
 
 [Development Flow](.ai-development/FLOW.md) is a human-only workflow reference,
 not an agent instruction. `.ai-development/POLICY.md` is the portable,
@@ -124,8 +125,8 @@ keep those definitions aligned with the configuration until their separate remov
 is authorized. The installer no longer generates combined agent files.
 
 Only `orchestrator` and `developer` keep Code Mode (`execute`), because the
-native worktree and session tools live there. Research, planning, review, and
-summarization agents deny it, which also keeps their tool catalogs small.
+native worktree and session tools live there. Research, planning, and review
+agents deny it, which also keeps their tool catalogs small.
 Subagents other than `explorer` also deny `question`, so they report blockers
 through `handover` instead of prompting the user directly.
 
