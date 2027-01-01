@@ -47,24 +47,6 @@ if [[ "$UPDATE_MODE" != true ]]; then
     load_env
 fi
 
-default_ollama_models_dir() {
-    if [[ -d /mnt && -w /mnt ]]; then
-        printf '%s\n' "/mnt/ollama-models"
-    else
-        printf '%s\n' "$HOME/.ollama/models"
-    fi
-}
-
-# OLLAMA_MODELS is the environment variable read by Ollama itself. Keep the
-# *_DIR name as the user-facing setting so it is not confused with model tags.
-OLLAMA_MODELS_DIR="${OLLAMA_MODELS_DIR:-${OLLAMA_MODELS:-$(default_ollama_models_dir)}}"
-export OLLAMA_MODELS="$OLLAMA_MODELS_DIR"
-
-# Override with a space-separated list, for example:
-# OLLAMA_MODEL_TAGS="qwen3.8:27b qwen3.5:9b gemma4:e4b" ./ai.sh
-OLLAMA_MODEL_TAGS="${OLLAMA_MODEL_TAGS:-qwen3.8:27b qwen3.5:9b gemma4:e4b}"
-read -r -a OLLAMA_MODEL_LIST <<< "$OLLAMA_MODEL_TAGS"
-
 # ─── Python check ─────────────────────────────────────────────────────────────
 check_python() {
     if command -v python3 &>/dev/null; then
@@ -120,61 +102,6 @@ install_uv() {
     else
         warn "uvx may need a shell restart to be found"
     fi
-}
-
-# ─── Install Ollama ───────────────────────────────────────────────────────────
-install_ollama() {
-    if command -v ollama &>/dev/null; then
-        success "Ollama already installed"
-        return 0
-    fi
-
-    info "Installing Ollama..."
-    curl -fsSL https://ollama.com/install.sh | sh
-
-    if command -v ollama &>/dev/null; then
-        success "Ollama installed"
-    else
-        error "Ollama installation failed"
-        return 1
-    fi
-}
-
-# ─── Configure Ollama model storage ──────────────────────────────────────────
-configure_ollama_model_storage() {
-    export OLLAMA_MODELS="$OLLAMA_MODELS_DIR"
-
-    if [[ "$(uname -s)" != "Linux" ]] || ! command -v systemctl &>/dev/null; then
-        mkdir -p "$OLLAMA_MODELS_DIR"
-        info "Ollama models will be stored in $OLLAMA_MODELS_DIR for this setup run."
-        warn "Set OLLAMA_MODELS=$OLLAMA_MODELS_DIR in the Ollama service environment to persist it."
-        return
-    fi
-
-    if ! systemctl cat ollama.service &>/dev/null; then
-        mkdir -p "$OLLAMA_MODELS_DIR"
-        info "Ollama models will be stored in $OLLAMA_MODELS_DIR for this setup run."
-        warn "No system Ollama service found; persist OLLAMA_MODELS in the service that runs Ollama."
-        return
-    fi
-
-    local service_user service_group
-    service_user="$(systemctl show --property=User --value ollama.service)"
-    service_user="${service_user:-root}"
-    service_group="$(id -gn "$service_user")"
-
-    info "Configuring Ollama model storage at $OLLAMA_MODELS_DIR..."
-    sudo install -d -m 0755 -o "$service_user" -g "$service_group" "$OLLAMA_MODELS_DIR"
-    sudo install -d -m 0755 /etc/systemd/system/ollama.service.d
-    printf '[Service]\nEnvironment="OLLAMA_MODELS=%s"\n' "$OLLAMA_MODELS_DIR" |
-        sudo tee /etc/systemd/system/ollama.service.d/override.conf >/dev/null
-    sudo systemctl daemon-reload
-
-    if systemctl is-active --quiet ollama.service; then
-        sudo systemctl restart ollama.service
-    fi
-
-    success "Ollama models will be stored in $OLLAMA_MODELS_DIR"
 }
 
 # ─── Install opencode ─────────────────────────────────────────────────────────
@@ -259,14 +186,14 @@ check_required_ai_sources() {
     local path agent skill
     local -a required=(.config/opencode/opencode.jsonc .ai-development/POLICY.md)
     # These personas are referenced by opencode.jsonc.
-    for agent in architect developer explorer janitor orchestrator summarizer; do
+    for agent in architect developer explorer janitor orchestrator; do
         required+=(".ai-development/agents/$agent/PERSONA.md")
     done
     # List every shipped skill explicitly so missing directories in a sparse
     # checkout cannot disappear from the completeness check. Keep this in sync
     # with .ai-development/skills when adding or removing a shipped skill.
-    for skill in TLDR debug development-pipeline guideme handover model-routing \
-        review session-summary state-tracker storage wait-what web-deep-search; do
+    for skill in TLDR debug development-pipeline guideme handover \
+        review storage wait-what web-deep-search; do
         required+=(".ai-development/skills/$skill/SKILL.md")
     done
     for path in "${required[@]}"; do
@@ -405,33 +332,6 @@ deploy_ai_development() {
     success "AI development definitions copied; local tasks preserved"
 }
 
-# ─── Pull Ollama models ───────────────────────────────────────────────────────
-pull_models() {
-    echo -en "  ${BOLD}Pull Ollama models? (${OLLAMA_MODEL_TAGS}) [y/N]:${RESET} "
-    read -r pull_choice
-    echo ""
-
-    if [[ ! "$pull_choice" =~ ^[Yy]$ ]]; then
-        info "Skipping model downloads"
-        return 0
-    fi
-
-    for model in "${OLLAMA_MODEL_LIST[@]}"; do
-        if ollama list 2>/dev/null | grep -q "^${model}"; then
-            success "$model already pulled"
-            continue
-        fi
-
-        info "Pulling ${BOLD}${model}${RESET}..."
-        if ollama pull "$model"; then
-            success "$model ready"
-        else
-            error "Failed to pull $model"
-        fi
-        echo ""
-    done
-}
-
 # ─── Main ─────────────────────────────────────────────────────────────────────
 main() {
     echo ""
@@ -468,12 +368,6 @@ main() {
     install_uv
     echo ""
 
-    install_ollama
-    echo ""
-
-    configure_ollama_model_storage
-    echo ""
-
     install_opencode
     echo ""
 
@@ -482,8 +376,6 @@ main() {
 
     deploy_ai_development
     echo ""
-
-    pull_models
 
     echo ""
     success "AI environment ready. Restart your terminal if needed."

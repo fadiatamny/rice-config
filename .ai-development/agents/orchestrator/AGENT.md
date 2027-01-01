@@ -16,9 +16,6 @@ permissions:
     resource: "janitor"
     effect: allow
   - action: subagent
-    resource: "summarizer"
-    effect: allow
-  - action: subagent
     resource: "explorer"
     effect: allow
 ---

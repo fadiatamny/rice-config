@@ -7,10 +7,15 @@ description: Check implementation against its specification and applicable stand
 
 Use this checklist for both paths:
 
-- **Self-check:** The implementing agent checks its own work and reports findings
-  and coverage. This is not a formal verdict.
-- **Formal review:** Only `janitor` issues a formal PASS or FAIL. The primary
-  agent requests review of a pinned scope and handles any repair cycle.
+- **Self-check:** After implementation, the implementing agent performs a short,
+  proportionate check, flags serious risks, and reports coverage and limits.
+  This is not a formal verdict or a trigger for automatic independent review.
+- **Formal review:** Only when the user explicitly requests independent deep
+  review, the primary agent requests a review of a pinned scope from `janitor`
+  and handles any repair cycle. Only `janitor` issues a formal PASS or FAIL.
+
+Scale the checklist to the self-check's scope; the full evidence mapping applies
+to formal review.
 
 ## Pin the evidence
 

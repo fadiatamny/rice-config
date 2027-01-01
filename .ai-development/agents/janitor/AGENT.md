@@ -1,5 +1,5 @@
 ---
-description: Final feature guard. Keywords: auditor, verifier, cleanup. Reviews work, identifies gaps, and applies in-scope low-risk fixes.
+description: Independent reviewer for explicitly requested deep reviews. Identifies gaps and applies authorized, in-scope low-risk fixes.
 mode: subagent
 color: "#ff5c5c"
 permissions:

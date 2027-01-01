@@ -10,6 +10,8 @@ description: The development pipeline for any implementation request. Load befor
    status and authorization before acting. A user-requested pause requires
    explicit user go-ahead even after handoff or resume; a recorded next action
    is not permission to proceed. Apply the pause procedure below at any step.
+   Refresh relevant file context when it may have changed and before edits,
+   without repetitive rereads when it remains current; disk state beats notes.
 2. Resolve straightforward facts directly with local and web tools. Dispatch
    `explorer` only when focused independent research or fresh context will
    materially improve the decision; use its compact findings in the spec.
@@ -47,20 +49,17 @@ description: The development pipeline for any implementation request. Load befor
    static review is possible, state what it cannot establish. Report the branch
    and worktree directory when applicable, and the SHA only for an authorized
    commit.
-8. The primary agent requests formal review when independent review materially
-   reduces risk: behavioral or multi-file changes, permissions/configuration,
-   parallel work, risky changes, or nontrivial Developer work. Give `janitor`
-   the pinned base, scope, and evidence described in `review`. Only `janitor`
-   issues a formal PASS or FAIL. For a trivial, obvious, contained change, a
-   self-check is enough; do not report it as a formal verdict.
-9. On FAIL, run at most one focused repair cycle, addressing the findings or
-   supplying missing evidence, then request a fresh `janitor` review. On a
-   second FAIL, stop and ask the user. Do not repair or dispatch work while
-   waiting for approval.
+8. After implementation, perform a short, proportionate self-check and report
+   serious risks and validation limits without automatically requesting review.
+   Request independent deep review from `janitor` only when the user explicitly
+   requests it. Give `janitor` the pinned base, scope, and evidence described
+   in `review`. Only `janitor` issues a formal PASS or FAIL.
+9. If a requested review finds issues, report them and address only work
+   authorized by the user. Do not automatically request another deep review.
+   Do not repair or dispatch work while waiting for approval.
 10. After a clean review or completed self-check, remove every agent-created
     worktree with the native tool. Never force-remove; preserve unresolved work.
-11. Use `summarizer` only for a meaningful completed mission or milestone; send
-    it the reports and present its milestone handover.
+11. Prepare any milestone handover directly using `handover`.
 
 If parallel work collides, stop the merge, refresh state, redefine ownership, and
 dispatch only the reconciliation work.

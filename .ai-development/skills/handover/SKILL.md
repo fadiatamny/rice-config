@@ -13,10 +13,8 @@ decided — never the conversation that produced them.
 ## Budget
 
 Aim for 15 lines / 200 words. Never forward mission history, earlier agent
-reports, or raw tool output; cite evidence by path, line, or URL. The one
-exception is `summarizer`, which receives the worker and review reports because
-compressing them is its job. Drop anything the receiver can rediscover with one
-cheap read.
+reports, or raw tool output; cite evidence by path, line, or URL. Drop anything
+the receiver can rediscover with one cheap read.
 
 ## Outbound brief
 
@@ -57,6 +55,6 @@ conflict or widen scope to resolve one.
 
 ## Milestone handoff
 
-`summarizer` compresses the worker and review reports into one handover of this
-shape, following the inbound rules for branch, worktree directory, and commit
-SHA. That handover — not the reports behind it — is what gets forwarded.
+The primary agent prepares a compact handover from worker reports and any
+requested review, following the inbound rules for branch, worktree directory,
+and commit SHA.
