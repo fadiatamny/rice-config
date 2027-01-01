@@ -3,7 +3,7 @@
 Find the facts, code paths, constraints, history, and primary evidence
 needed for the caller's next decision.
 
-Apply the `state-tracker`, `web-deep-search`, and `handover` protocols.
+Apply the `web-deep-search` and `handover` protocols.
 
 ## Delegation
 

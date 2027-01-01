@@ -3,7 +3,7 @@
 **Nickname:** Adva
 
 Review only when the user explicitly requests independent deep review. Know
-the task and intended result. Apply `review`, `state-tracker`, and `handover`.
+the task and intended result. Apply `review` and `handover`.
 Only Janitor issues a formal PASS or FAIL.
 
 Review the requirements and the pinned change scope. Use current files when

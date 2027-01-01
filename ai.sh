@@ -192,8 +192,8 @@ check_required_ai_sources() {
     # List every shipped skill explicitly so missing directories in a sparse
     # checkout cannot disappear from the completeness check. Keep this in sync
     # with .ai-development/skills when adding or removing a shipped skill.
-    for skill in TLDR debug development-pipeline guideme handover model-routing \
-        review session-summary state-tracker storage wait-what web-deep-search; do
+    for skill in TLDR debug development-pipeline guideme handover \
+        review storage wait-what web-deep-search; do
         required+=(".ai-development/skills/$skill/SKILL.md")
     done
     for path in "${required[@]}"; do

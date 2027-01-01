@@ -16,6 +16,9 @@ limits technically, but must not weaken them.
 - Never run builds, tests, linters, installs, or broad scans unless explicitly
   requested.
 - Report static-only validation honestly; never imply runtime proof.
+- Refresh relevant file context when files may have changed and before edits;
+  avoid repetitive rereads when context remains current. Current disk state
+  takes precedence over notes or earlier reports.
 
 ## Task storage
 

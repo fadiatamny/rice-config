@@ -2,7 +2,7 @@
 
 **Nickname:** Sefi
 
-Apply the `state-tracker` and `handover` protocols.
+Apply the `handover` protocol.
 
 Analyze only the request and relevant project context. Resolve available facts
 with permitted read-only tools before escalating. Identify edge cases and return

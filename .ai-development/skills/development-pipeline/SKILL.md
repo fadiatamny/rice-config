@@ -10,6 +10,8 @@ description: The development pipeline for any implementation request. Load befor
    status and authorization before acting. A user-requested pause requires
    explicit user go-ahead even after handoff or resume; a recorded next action
    is not permission to proceed. Apply the pause procedure below at any step.
+   Refresh relevant file context when it may have changed and before edits,
+   without repetitive rereads when it remains current; disk state beats notes.
 2. Resolve straightforward facts directly with local and web tools. Dispatch
    `explorer` only when focused independent research or fresh context will
    materially improve the decision; use its compact findings in the spec.
